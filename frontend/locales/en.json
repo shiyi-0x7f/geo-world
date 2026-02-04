@@ -1,0 +1,52 @@
+{
+    "app": {
+        "title": "GeoGebra AI",
+        "subtitle": "Upload a geometry problem image → AI generates interactive diagram"
+    },
+    "upload": {
+        "title": "Upload Image",
+        "dragDrop": "Drag & drop image here",
+        "or": "or",
+        "browse": "Browse files",
+        "paste": "Or paste from clipboard (Ctrl+V)",
+        "supportedFormats": "Supports: PNG, JPG, WEBP"
+    },
+    "analyze": {
+        "button": "✨ Analyze & Draw",
+        "analyzing": "⏳ Analyzing..."
+    },
+    "diagram": {
+        "title": "Interactive Diagram",
+        "loading": "Loading Geometry Engine..."
+    },
+    "log": {
+        "title": "AI Reasoning Log",
+        "waiting": "Waiting for input...",
+        "processing": "Processing..."
+    },
+    "status": {
+        "fileSelected": "File selected:",
+        "startingAnalysis": "Starting analysis...",
+        "appletNotReady": "GeoGebra API not available",
+        "commandFailed": "Failed to execute:"
+    },
+    "language": {
+        "switch": "中文"
+    },
+    "history": {
+        "title": "Problem History",
+        "new": "New Problem",
+        "empty": "No saved problems",
+        "confirmDelete": "Delete this problem?",
+        "edit": "Edit",
+        "editTitle": "Edit Problem",
+        "problemTitle": "Title",
+        "description": "Description",
+        "save": "Save",
+        "cancel": "Cancel",
+        "restoring": "Restoring..."
+    },
+    "export": {
+        "ggb": "Download .ggb"
+    }
+}

@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Script from "next/script";
+
+interface GeoGebraBoardProps {
+    width?: number;
+    height?: number;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    onAppletReady?: (applet: any) => void;
+}
+
+declare global {
+    interface Window {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        GGBApplet: any;
+    }
+}
+
+export default function GeoGebraBoard({
+    width = 800,
+    height = 500,
+    onAppletReady,
+}: GeoGebraBoardProps) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [scriptLoaded, setScriptLoaded] = useState(false);
+    const appletInitialized = useRef(false);
+
+    useEffect(() => {
+        if (!scriptLoaded || appletInitialized.current) return;
+        if (!containerRef.current) return;
+
+        // Use a stable ID
+        const containerId = "ggb-element-container";
+
+        // Ensure container is empty
+        containerRef.current.innerHTML = "";
+
+        // Create target div with explicit dimensions
+        const targetDiv = document.createElement("div");
+        targetDiv.id = containerId;
+        targetDiv.style.width = `${width}px`;
+        targetDiv.style.height = `${height}px`;
+        containerRef.current.appendChild(targetDiv);
+
+        const params = {
+            appName: "geometry",
+            width: width,
+            height: height,
+            showToolBar: true,
+            showAlgebraInput: true,
+            showMenuBar: true,  // Show menu for more options
+            allowStyleBar: true,
+            borderColor: "#f3f4f6",
+            enableRightClick: true,
+            enableShiftDragZoom: true,
+            showZoomButtons: true,
+            showFullscreenButton: true,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            appletOnLoad: (api: any) => {
+                console.log("GeoGebra Applet API Ready", api);
+                // Enable grid and axes by default
+                api.setGridVisible(true);
+                api.setAxesVisible(true, true);
+                // Center the view at origin with reasonable zoom
+                api.setCoordSystem(-10, 10, -8, 8);
+                if (onAppletReady) {
+                    onAppletReady(api);
+                }
+            },
+        };
+
+        try {
+            console.log("Creating GGBApplet...");
+            const ggbApp = new window.GGBApplet(params, true);
+            ggbApp.inject(containerId);
+            appletInitialized.current = true;
+            console.log("GGBApplet injected into", containerId);
+        } catch (err) {
+            console.error("Failed to initialize GeoGebra:", err);
+        }
+    }, [scriptLoaded, width, height, onAppletReady]);
+
+    return (
+        <div
+            className="w-full h-full flex items-center justify-center bg-white rounded-xl overflow-hidden"
+            style={{ minHeight: `${height}px` }}
+        >
+            <Script
+                src="https://www.geogebra.org/apps/deployggb.js"
+                strategy="afterInteractive"
+                onLoad={() => {
+                    console.log("deployggb.js loaded");
+                    setScriptLoaded(true);
+                }}
+                onError={(e) => {
+                    console.error("Failed to load GeoGebra script:", e);
+                }}
+            />
+            <div
+                ref={containerRef}
+                style={{ width: `${width}px`, height: `${height}px` }}
+            />
+        </div>
+    );
+}

@@ -1,0 +1,52 @@
+{
+    "app": {
+        "title": "GeoGebra AI",
+        "subtitle": "上传几何题目图片 → AI 自动生成交互式图形"
+    },
+    "upload": {
+        "title": "上传图片",
+        "dragDrop": "拖放图片到此处",
+        "or": "或",
+        "browse": "选择文件",
+        "paste": "也可以从剪贴板粘贴 (Ctrl+V)",
+        "supportedFormats": "支持格式: PNG, JPG, WEBP"
+    },
+    "analyze": {
+        "button": "✨ 分析并绘制",
+        "analyzing": "⏳ 分析中..."
+    },
+    "diagram": {
+        "title": "交互式图形",
+        "loading": "正在加载几何引擎..."
+    },
+    "log": {
+        "title": "AI 推理日志",
+        "waiting": "等待输入...",
+        "processing": "处理中..."
+    },
+    "status": {
+        "fileSelected": "已选择文件:",
+        "startingAnalysis": "开始分析...",
+        "appletNotReady": "GeoGebra API 不可用",
+        "commandFailed": "执行命令失败:"
+    },
+    "language": {
+        "switch": "English"
+    },
+    "history": {
+        "title": "题目记录",
+        "new": "新建题目",
+        "empty": "暂无记录",
+        "confirmDelete": "确定删除此题目吗？",
+        "edit": "编辑",
+        "editTitle": "编辑题目",
+        "problemTitle": "标题",
+        "description": "题干",
+        "save": "保存",
+        "cancel": "取消",
+        "restoring": "恢复中..."
+    },
+    "export": {
+        "ggb": "导出 .ggb 文件"
+    }
+}
