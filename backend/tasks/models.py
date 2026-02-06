@@ -54,6 +54,8 @@ class TaskResponse(BaseModel):
     result: Optional[TaskResult] = None
     created_at: str
     updated_at: str
+    cache_hit: bool = False
+    cache_id: Optional[str] = None
 
 
 class Task(BaseModel):
@@ -68,6 +70,8 @@ class Task(BaseModel):
     locale: str = "en"
     mode: str = "standard"
     image_key: Optional[str] = None
+    cache_hit: bool = False
+    cache_id: Optional[str] = None
     
     def to_response(self) -> TaskResponse:
         return TaskResponse(
@@ -77,7 +81,9 @@ class Task(BaseModel):
             error_message=self.error_message,
             result=self.result,
             created_at=self.created_at.isoformat(),
-            updated_at=self.updated_at.isoformat()
+            updated_at=self.updated_at.isoformat(),
+            cache_hit=self.cache_hit,
+            cache_id=self.cache_id
         )
     
     class Config:

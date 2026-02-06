@@ -24,7 +24,8 @@ export type SSEEvent =
     | { type: 'command'; data: GGBCommand }
     | { type: 'viewport'; data: Viewport }
     | { type: 'error'; message: string }
-    | { type: 'done'; summary: string };
+    | { type: 'done'; summary: string }
+    | { type: 'cache_hit'; cacheId: string };
 
 type EventHandler = (event: SSEEvent) => void;
 
@@ -49,6 +50,8 @@ export interface TaskResponse {
     error?: string;
     createdAt: string;
     updatedAt: string;
+    cacheHit?: boolean;
+    cacheId?: string;
 }
 
 export interface CreateTaskResponse {
@@ -159,6 +162,11 @@ export async function analyzeImageWithTask(
 
         // 3. 任务完成后处理结果 - 不再发送额外请求
         if (result.status === 'completed' && result.result) {
+            // 发送缓存命中事件（如果有）
+            if (result.cacheHit && result.cacheId) {
+                onEvent({ type: 'cache_hit', cacheId: result.cacheId });
+            }
+
             for (const thought of result.result.thoughts) {
                 onEvent({ type: 'thought', content: thought });
             }
@@ -186,21 +194,37 @@ export async function analyzeImageWithTask(
 
 
 // ============================================
-// SSE 流式 API (旧, 向后兼容)
+// SSE 流式 API
 // ============================================
 
+export interface AnalyzeOptions {
+    /** 语言设置 */
+    locale?: string;
+    /** [仅开发模式] 自定义 system prompt */
+    promptOverride?: string;
+}
+
 /**
- * [Legacy] 使用 SSE 流式分析图片
- * 保留用于向后兼容
+ * 使用 SSE 流式分析图片
+ * @param file 图片文件
+ * @param onEvent 事件回调
+ * @param options 可选配置 (locale, promptOverride)
  */
 export async function uploadAndAnalyzeImage(
     file: File,
     onEvent: EventHandler,
-    locale: string = "en"
+    options: AnalyzeOptions = {}
 ): Promise<void> {
+    const { locale = "en", promptOverride } = options;
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("locale", locale);
+
+    // 仅在开发模式下生效，后端会验证
+    if (promptOverride) {
+        formData.append("prompt_override", promptOverride);
+    }
 
     try {
         const response = await fetch("/api/v1/analyze", {
@@ -253,8 +277,14 @@ export async function uploadAndAnalyzeImage(
                             case 'command':
                                 onEvent({ type: 'command', data: data });
                                 break;
+                            case 'viewport':
+                                onEvent({ type: 'viewport', data: data });
+                                break;
+                            case 'cache_hit':
+                                onEvent({ type: 'cache_hit', cacheId: data.cacheId });
+                                break;
                             case 'done':
-                                onEvent({ type: 'done', summary: data.summary });
+                                onEvent({ type: 'done', summary: data.summary || `Generated ${data.count} commands` });
                                 break;
                             case 'error':
                                 onEvent({ type: 'error', message: data.message });
@@ -272,4 +302,121 @@ export async function uploadAndAnalyzeImage(
     } catch (error) {
         onEvent({ type: 'error', message: error instanceof Error ? error.message : String(error) });
     }
+}
+
+// ============================================
+// Image Comparison API
+// ============================================
+
+export interface ComparisonResult {
+    score: number;
+    is_similar: boolean;
+    threshold_used: number;
+}
+
+/**
+ * 压缩图片到指定大小以下
+ * @param file 原始文件
+ * @param maxSizeBytes 最大文件大小（字节），默认 2MB
+ * @param maxDimension 最大边长，默认 1920px
+ * @returns 压缩后的 File 对象
+ */
+async function compressImage(
+    file: File,
+    maxSizeBytes: number = 2 * 1024 * 1024,
+    maxDimension: number = 1920
+): Promise<File> {
+    // 如果文件已经足够小，直接返回
+    if (file.size <= maxSizeBytes) {
+        console.log(`[Compress] File already small enough: ${(file.size / 1024).toFixed(1)}KB`);
+        return file;
+    }
+
+    console.log(`[Compress] Compressing image: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
+
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        img.onload = () => {
+            // 计算缩放后的尺寸
+            let { width, height } = img;
+
+            if (width > maxDimension || height > maxDimension) {
+                const ratio = Math.min(maxDimension / width, maxDimension / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+
+            if (!ctx) {
+                reject(new Error('Failed to get canvas context'));
+                return;
+            }
+
+            // 绘制图片
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // 尝试不同质量级别进行压缩
+            const tryCompress = (quality: number): void => {
+                canvas.toBlob(
+                    (blob) => {
+                        if (!blob) {
+                            reject(new Error('Failed to compress image'));
+                            return;
+                        }
+
+                        console.log(`[Compress] Quality ${(quality * 100).toFixed(0)}%: ${(blob.size / 1024).toFixed(1)}KB`);
+
+                        if (blob.size <= maxSizeBytes || quality <= 0.1) {
+                            // 压缩完成或已达最低质量
+                            const compressedFile = new File(
+                                [blob],
+                                file.name.replace(/\.[^/.]+$/, '.jpg'),
+                                { type: 'image/jpeg' }
+                            );
+                            console.log(`[Compress] Final size: ${(compressedFile.size / 1024).toFixed(1)}KB`);
+                            resolve(compressedFile);
+                        } else {
+                            // 继续降低质量
+                            tryCompress(quality - 0.1);
+                        }
+                    },
+                    'image/jpeg',
+                    quality
+                );
+            };
+
+            tryCompress(0.8);
+        };
+
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = URL.createObjectURL(file);
+    });
+}
+
+export async function compareShapeSimilarity(file1: File, file2: File): Promise<ComparisonResult> {
+    // 压缩图片以避免超出上传限制
+    const [compressedFile1, compressedFile2] = await Promise.all([
+        compressImage(file1),
+        compressImage(file2)
+    ]);
+
+    const formData = new FormData();
+    formData.append("file1", compressedFile1);
+    formData.append("file2", compressedFile2);
+
+    const response = await fetch("/api/compare/shapes", {
+        method: "POST",
+        body: formData,
+    });
+
+    if (!response.ok) {
+        throw new Error(`Comparison failed: ${response.status} ${response.statusText}`);
+    }
+
+    return response.json();
 }

@@ -23,7 +23,7 @@ const GeoGebraBoard = dynamic(() => import("@/components/GeoGebraBoard"), {
 });
 
 interface LogEntry {
-  type: 'status' | 'thought' | 'command' | 'error' | 'success';
+  type: 'status' | 'thought' | 'command' | 'error' | 'success' | 'cache';
   content: string;
   timestamp: string;
 }
@@ -329,6 +329,9 @@ export default function Home() {
           // Save GGB state after analysis completes
           setTimeout(saveGGBState, 500);
           break;
+        case 'cache_hit':
+          addLog('cache', `缓存命中 (ID: ${event.cacheId.substring(0, 8)}...)`);
+          break;
         case 'error':
           addLog('error', event.message);
           setIsAnalyzing(false);
@@ -520,6 +523,7 @@ export default function Home() {
                     {log.type === 'command' && <span className="text-green-400">⚡ <span className="font-bold">{log.content}</span></span>}
                     {log.type === 'error' && <span className="text-red-400 font-bold">❌ {log.content}</span>}
                     {log.type === 'success' && <span className="text-green-500 font-bold">✅ {log.content}</span>}
+                    {log.type === 'cache' && <span className="text-yellow-400 font-bold">🚀 {log.content}</span>}
                   </div>
                 </div>
               ))}

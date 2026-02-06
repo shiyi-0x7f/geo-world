@@ -7,7 +7,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from tasks.queue import task_queue
 from tasks.worker import task_worker
-from routers import analyze, tasks
+from routers import analyze, tasks, debug, comparison, cache
+from services.image_cache import image_cache_service
 from app.logger import logger
 
 
@@ -18,6 +19,9 @@ async def lifespan(app: FastAPI):
     
     # 连接 Redis
     await task_queue.connect()
+    
+    # 初始化图像缓存数据库
+    await image_cache_service.init()
     
     # 启动后台 Worker
     worker_task = asyncio.create_task(task_worker.start())
@@ -50,6 +54,9 @@ app.add_middleware(
 # 注册路由
 app.include_router(analyze.router)
 app.include_router(tasks.router)
+app.include_router(debug.router)
+app.include_router(comparison.router)
+app.include_router(cache.router)
 
 
 @app.get("/")
