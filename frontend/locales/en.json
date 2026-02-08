@@ -1,7 +1,9 @@
 {
     "app": {
-        "title": "GeoGebra AI",
-        "subtitle": "Upload a geometry problem image → AI generates interactive diagram"
+        "title": "Geometry World",
+        "subtitle": "Upload a geometry problem image → AI generates interactive diagram",
+        "dontShowToday": "Don't show again today",
+        "iKnow": "I understand"
     },
     "upload": {
         "title": "Upload Image",
@@ -48,5 +50,27 @@
     },
     "export": {
         "ggb": "Download .ggb"
+    },
+    "help": {
+        "title": "User Guide",
+        "btn": "Help",
+        "joinGroup": "Join QQ Group",
+        "groupNumber": "QQ Group: 686750489",
+        "step1": {
+            "title": "Upload Image",
+            "desc": "Click the upload area to select or drag & drop a geometry problem image."
+        },
+        "step2": {
+            "title": "AI Analysis",
+            "desc": "Click 'Analyze & Draw'. AI will identify geometric elements and conditions."
+        },
+        "step3": {
+            "title": "Generate Diagram",
+            "desc": "In a few seconds, an interactive GeoGebra diagram will appear on the right."
+        },
+        "step4": {
+            "title": "Export & Save",
+            "desc": "You can export the .ggb file. All history is saved automatically in the sidebar."
+        }
     }
 }

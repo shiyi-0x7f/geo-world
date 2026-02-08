@@ -12,4 +12,5 @@ if __name__ == "__main__":
     import uvicorn
     
     # 使用 import string 格式以支持 reload
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    port = int(os.getenv("PORT", 25678))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, reload=True)

@@ -112,7 +112,7 @@ export default function ProblemSidebar({
 
                 {/* Footer/Info */}
                 <div className="p-3 border-t border-gray-100 text-xs text-gray-400 text-center bg-gray-50">
-                    GeoGebra AI
+                    {t('app.title')}
                 </div>
             </div>
         </>

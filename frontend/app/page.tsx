@@ -8,6 +8,7 @@ import { useI18n, LanguageSwitcher } from "@/components/I18nProvider";
 import ProblemSidebar, { Problem } from "@/components/ProblemSidebar";
 import ProblemEditModal from "@/components/ProblemEditModal";
 import { storage } from "@/services/storage";
+import HelpModal from "@/components/HelpModal";
 
 declare global {
   interface Window {
@@ -51,6 +52,30 @@ export default function Home() {
   // Edit Modal State
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingProblemId, setEditingProblemId] = useState<string | null>(null);
+
+  // Announcement State
+  const [showAnnouncement, setShowAnnouncement] = useState(false);
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+
+  // Help Modal State
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
+
+  useEffect(() => {
+    // Check localStorage only on client side
+    const today = new Date().toDateString();
+    const closedDate = localStorage.getItem('announcement_closed_date');
+    if (closedDate !== today) {
+      setShowAnnouncement(true);
+    }
+  }, []);
+
+  const handleCloseAnnouncement = () => {
+    if (dontShowAgain) {
+      const today = new Date().toDateString();
+      localStorage.setItem('announcement_closed_date', today);
+    }
+    setShowAnnouncement(false);
+  };
 
   // Derive logs from current problem
   const currentProblem = problems.find(p => p.id === currentProblemId);
@@ -390,7 +415,7 @@ export default function Home() {
           <div className="flex-1" />
           <div className="text-center flex-1">
             <h1 className="text-3xl md:text-4xl font-extrabold text-blue-900 tracking-tight">
-              {t("app.title").split("AI")[0]}<span className="text-blue-500">AI</span>
+              {t("app.title")}
             </h1>
             <p className="text-gray-500 text-sm">{t("app.subtitle")}</p>
           </div>
@@ -411,6 +436,55 @@ export default function Home() {
             <div className="bg-white rounded-lg px-6 py-4 shadow-xl flex items-center gap-3">
               <div className="animate-spin h-5 w-5 border-2 border-blue-600 border-t-transparent rounded-full"></div>
               <span className="text-gray-700">{t("history.restoring")}</span>
+            </div>
+          </div>
+        )}
+
+
+        {showAnnouncement && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all scale-100 animate-in zoom-in-95 duration-300 border border-gray-100">
+              {/* Header */}
+              <div className="bg-gradient-to-r from-orange-100 to-amber-50 px-6 py-4 flex items-center gap-3 border-b border-orange-100">
+                <span className="text-3xl">📢</span>
+                <div>
+                  <h3 className="font-bold text-gray-800 text-lg">公告 / Announcement</h3>
+                </div>
+                <button
+                  onClick={handleCloseAnnouncement}
+                  className="ml-auto text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-white/50 rounded-full"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-6 space-y-4">
+                <div className="bg-orange-50 text-orange-800 p-4 rounded-xl border border-orange-100">
+                  <p className="font-medium text-lg mb-1">
+                    如果生成失败，请重新尝试
+                  </p>
+                  <p className="text-sm opacity-80">
+                    If generation fails, please try again.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 cursor-pointer group" onClick={() => setDontShowAgain(!dontShowAgain)}>
+                  <div className={`w-5 h-5 rounded border flex items-center justify-center transition-colors ${dontShowAgain ? 'bg-blue-600 border-blue-600' : 'border-gray-300 group-hover:border-blue-400'}`}>
+                    {dontShowAgain && <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+                  </div>
+                  <span className="text-sm text-gray-600 select-none group-hover:text-gray-900 transition-colors">
+                    {t('app.dontShowToday')}
+                  </span>
+                </div>
+
+                <button
+                  onClick={handleCloseAnnouncement}
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-200 transition-all transform hover:scale-[1.02] active:scale-95"
+                >
+                  {t('app.iKnow')}
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -531,6 +605,40 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+
+      {/* Floating Action Buttons */}
+      <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-40">
+
+        {/* QQ Group Button */}
+        <div className="group relative">
+          <button className="w-12 h-12 bg-white rounded-full shadow-lg border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+            <span className="text-xl">🐧</span>
+          </button>
+
+          {/* Tooltip for QQ Group - appears on left/top */}
+          <div className="absolute bottom-full right-0 mb-2 w-max opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none group-hover:pointer-events-auto">
+            <div className="bg-slate-800 text-white text-xs px-3 py-2 rounded shadow-lg whitespace-nowrap">
+              {t('help.joinGroup')}<br />
+              <span className="font-mono font-bold select-all">686750489</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Help Button */}
+        <button
+          onClick={() => setHelpModalOpen(true)}
+          className="w-12 h-12 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-transform hover:scale-105 active:scale-95 flex items-center justify-center font-bold text-xl"
+          title={t('help.btn')}
+        >
+          ?
+        </button>
+      </div>
+
+      <HelpModal
+        isOpen={helpModalOpen}
+        onClose={() => setHelpModalOpen(false)}
+      />
     </div>
   );
 }

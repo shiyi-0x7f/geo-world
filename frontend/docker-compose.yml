@@ -1,0 +1,9 @@
+services:
+  frontend:
+    build: .
+    container_name: geoworld-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - BACKEND_URL=https://geobk.11xy.cn
+    restart: unless-stopped
