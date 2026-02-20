@@ -63,10 +63,11 @@ export interface CreateTaskResponse {
 /**
  * 创建分析任务
  */
-export async function createTask(file: File, locale: string = "en"): Promise<CreateTaskResponse> {
+export async function createTask(file: File, locale: string = "en", subject: string = "geometry"): Promise<CreateTaskResponse> {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("locale", locale);
+    formData.append("subject", subject);
 
     const response = await fetch("/api/v1/tasks", {
         method: "POST",
@@ -147,13 +148,14 @@ export async function analyzeImageWithTask(
     file: File,
     onEvent: EventHandler,
     locale: string = "en",
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: number) => void,
+    subject: string = "geometry"
 ): Promise<void> {
     try {
         // 1. 创建任务
         onEvent({ type: 'status', message: 'Creating analysis task...' });
         onProgress?.(0);
-        const { taskId } = await createTask(file, locale);
+        const { taskId } = await createTask(file, locale, subject);
 
         // 2. 轮询任务状态 - 只更新进度条，不写日志
         const result = await pollTaskUntilDone(taskId, (task) => {

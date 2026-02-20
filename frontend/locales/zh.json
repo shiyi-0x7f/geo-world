@@ -5,6 +5,12 @@
         "dontShowToday": "今日内不再显示",
         "iKnow": "我知道了"
     },
+    "subject": {
+        "label": "科目",
+        "geometry": "平面几何",
+        "physics": "物理",
+        "solid_geometry": "立体几何"
+    },
     "upload": {
         "title": "上传图片",
         "dragDrop": "拖放图片到此处",

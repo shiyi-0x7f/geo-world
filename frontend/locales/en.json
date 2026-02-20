@@ -5,6 +5,12 @@
         "dontShowToday": "Don't show again today",
         "iKnow": "I understand"
     },
+    "subject": {
+        "label": "Subject",
+        "geometry": "Geometry",
+        "physics": "Physics",
+        "solid_geometry": "Solid Geometry"
+    },
     "upload": {
         "title": "Upload Image",
         "dragDrop": "Drag & drop image here",

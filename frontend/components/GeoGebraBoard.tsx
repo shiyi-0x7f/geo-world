@@ -6,6 +6,7 @@ import Script from "next/script";
 interface GeoGebraBoardProps {
     width?: number;
     height?: number;
+    appName?: string; // "geometry" | "3d" | "classic"
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     onAppletReady?: (applet: any) => void;
 }
@@ -20,20 +21,25 @@ declare global {
 export default function GeoGebraBoard({
     width = 800,
     height = 500,
+    appName = "geometry",
     onAppletReady,
 }: GeoGebraBoardProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [scriptLoaded, setScriptLoaded] = useState(false);
-    const appletInitialized = useRef(false);
+    const currentAppName = useRef<string>("");
 
     useEffect(() => {
-        if (!scriptLoaded || appletInitialized.current) return;
+        if (!scriptLoaded) return;
         if (!containerRef.current) return;
+
+        // Re-initialize if appName changed or first load
+        if (currentAppName.current === appName) return;
+        currentAppName.current = appName;
 
         // Use a stable ID
         const containerId = "ggb-element-container";
 
-        // Ensure container is empty
+        // Ensure container is empty (destroys previous applet)
         containerRef.current.innerHTML = "";
 
         // Create target div with explicit dimensions
@@ -43,13 +49,15 @@ export default function GeoGebraBoard({
         targetDiv.style.height = `${height}px`;
         containerRef.current.appendChild(targetDiv);
 
+        const is3D = appName === "3d";
+
         const params = {
-            appName: "geometry",
+            appName: appName,
             width: width,
             height: height,
             showToolBar: true,
             showAlgebraInput: true,
-            showMenuBar: true,  // Show menu for more options
+            showMenuBar: true,
             allowStyleBar: true,
             borderColor: "#f3f4f6",
             enableRightClick: true,
@@ -58,12 +66,13 @@ export default function GeoGebraBoard({
             showFullscreenButton: true,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             appletOnLoad: (api: any) => {
-                console.log("GeoGebra Applet API Ready", api);
-                // Enable grid and axes by default
-                api.setGridVisible(true);
-                api.setAxesVisible(true, true);
-                // Center the view at origin with reasonable zoom
-                api.setCoordSystem(-10, 10, -8, 8);
+                console.log(`GeoGebra Applet API Ready (${appName})`, api);
+                if (!is3D) {
+                    // 2D mode: enable grid and axes
+                    api.setGridVisible(true);
+                    api.setAxesVisible(true, true);
+                    api.setCoordSystem(-10, 10, -8, 8);
+                }
                 if (onAppletReady) {
                     onAppletReady(api);
                 }
@@ -71,15 +80,14 @@ export default function GeoGebraBoard({
         };
 
         try {
-            console.log("Creating GGBApplet...");
+            console.log(`Creating GGBApplet (${appName})...`);
             const ggbApp = new window.GGBApplet(params, true);
             ggbApp.inject(containerId);
-            appletInitialized.current = true;
-            console.log("GGBApplet injected into", containerId);
+            console.log(`GGBApplet injected into ${containerId} (${appName})`);
         } catch (err) {
             console.error("Failed to initialize GeoGebra:", err);
         }
-    }, [scriptLoaded, width, height, onAppletReady]);
+    }, [scriptLoaded, width, height, appName, onAppletReady]);
 
     return (
         <div
