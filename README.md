@@ -85,7 +85,12 @@ All configuration is done via environment variables. See [`backend/.env.example`
 
 ### License
 
-MIT
+This project is dual-licensed:
+
+- **Open Source**: [AGPL-3.0](LICENSE) — Free for non-commercial use. Any modifications must also be open-sourced under AGPL-3.0.
+- **Commercial License**: For commercial use without AGPL obligations, please contact the author for a paid commercial license.
+
+📧 Commercial inquiries: please open an [Issue](https://github.com/shiyi-0x7f/geo-world/issues) or contact via QQ Group **686750489**.
 
 ---
 
@@ -132,6 +137,15 @@ npm run dev
 ```
 
 浏览器打开 [http://localhost:3000](http://localhost:3000) 即可使用。
+
+### 开源协议
+
+本项目采用 **双重许可** 模式：
+
+- **开源协议**: [AGPL-3.0](LICENSE) — 非商业用途免费使用。任何修改必须同样以 AGPL-3.0 开源。
+- **商业许可**: 如需商业用途且不希望受 AGPL 条款约束，请联系作者获取付费商业授权。
+
+📧 商业合作咨询：请提 [Issue](https://github.com/shiyi-0x7f/geo-world/issues) 或加入 QQ 交流群 **686750489**。
 
 ### 交流与反馈
 
