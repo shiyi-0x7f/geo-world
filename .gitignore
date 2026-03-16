@@ -5,9 +5,18 @@ venv/
 logs/
 
 .env*
+!.env.example
 
-#ignore pyc
+# Python cache
+__pycache__/
 *.pyc
+
+# Archives
+*.zip
+
+# Database files
+*.db
+*.sqlite3
 
 
 
@@ -43,6 +52,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
